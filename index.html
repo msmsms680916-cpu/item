@@ -624,7 +624,8 @@ const CONFIG = {
   /* 서버(Supabase) 연결: 프로젝트 주소와 공개(anon) 키만 넣으면 실제 회원가입·저장이 동작.
      비어 있으면 이 휴대폰에만 저장되는 시연 모드. 비밀(service_role) 키는 절대 넣지 마세요 */
   supabaseUrl: '', supabaseAnonKey: '', mediaBucket: 'media',
-  showDemo: true,   /* 예시 아이템·특허·숏폼을 함께 보여 줌. 실제 글이 쌓이면 false */
+  showDemo: true,
+  loginOn: false,   /* false: 로그인 없이 둘러보기 (시연 계정으로 자동 입장, 관리자 화면도 열림). 실제 오픈 때 true */   /* 예시 아이템·특허·숏폼을 함께 보여 줌. 실제 글이 쌓이면 false */
   /* 무통장 입금 계좌 (오픈 전에 입력) */
   bank: { name: '은행명', no: '', holder: '아이템PR' },
   reviewHours: 24,  /* 심사 기한: 등록 후 1일 */
@@ -1015,8 +1016,9 @@ function apiMsg(j, code) {
 const KINDN = { founder: '창업자', patent: '특허 보유자', investor: '투자자' };
 const Auth = {
   user: null, next: '',
-  admin() { return !!(this.user && this.user.role === 'admin'); },
+  admin() { return !!(this.user && (this.user.role === 'admin' || !CONFIG.loginOn)); },
   async init() {
+    if (!CONFIG.loginOn) { this.set(Store.db.accounts[DEMO_ID]); return; }   /* 둘러보기 모드 */
     if (Api.on()) {
       Api.restore();
       if (Api.ses) { try { await Api.fresh(); if (Api.ses) await this.loadProfile(); } catch (e) { Api.keep(null); } }
@@ -1470,7 +1472,7 @@ V.my = () => {
   const mine = Store.mine(), mp = Store.all('patents').filter(p => p.u === u.id), ms = Store.all('shorts').filter(x => x.u === u.id), mo = Store.all('orders').filter(o => o.u === u.id);
   const recv = db.reqs.filter(r => r.to === 'me'), sent = db.reqs.filter(r => r.from === 'me'), rv = mine.concat(mp, ms).filter(x => x.st === 'review' || x.st === 'pay' || x.st === 'paywait').length;
   return { title: '마이', html: `<div class="pg">
-    <div class="me">${av(u.name)}<span class="tx"><b>${esc(u.name)}</b><small>${KINDN[u.kind] || '회원'}${Auth.admin() ? ' · 관리자' : ''} · ${esc(u.email)}</small></span><button class="btn gry sm" data-act="logout">로그아웃</button></div>
+    <div class="me">${av(u.name)}<span class="tx"><b>${esc(u.name)}</b><small>${CONFIG.loginOn ? `${KINDN[u.kind] || '회원'}${Auth.admin() ? ' · 관리자' : ''} · ${esc(u.email)}` : '창업자 · 시연 계정으로 둘러보는 중'}</small></span>${CONFIG.loginOn ? '<button class="btn gry sm" data-act="logout">로그아웃</button>' : ''}</div>
     ${Auth.admin() ? `<a class="adbn" href="#/admin">${ico('gear')}<span><b>관리자 페이지</b><small>심사 ${pending().length}건 · 입금 확인 ${Store.all('orders').filter(o => o.st === 'wait').length}건</small></span>${ico('chev')}</a>` : ''}
     <div class="kpi"><a href="#/my/items"><b>${mine.length}</b><small>내 아이템</small></a><a href="#/my/reqs"><b>${recv.filter(r => r.st === 0).length}</b><small>받은 요청</small></a><a href="#/my/likes"><b>${db.likes.length}</b><small>관심</small></a></div>
     ${rv ? `<a class="rvbn" href="#/my/items">${ico('info')}<span>심사·결제 진행 중인 등록이 <b>${rv}건</b> 있어요</span>${ico('chev')}</a>` : ''}
@@ -1582,7 +1584,7 @@ const linkOf = s => { const [k, id] = String(s.link || '').split(':'); const x =
 
 /* ----- 로그인 · 회원가입 ----- */
 V.login = () => {
-  if (Auth.user) return { redirect: Auth.next || '#/my' };
+  if (Auth.user || !CONFIG.loginOn) return { redirect: Auth.next || '#/my' };
   return { title: '로그인', nav: 'none', tools: '', html: `<div class="pg"><div class="auth">
     <div class="ah">${LOGO}<b>아이템PR</b><small>아이템과 투자의 연결 플랫폼</small></div>
     <form class="frm" data-form="login" novalidate>
@@ -1595,7 +1597,7 @@ V.login = () => {
   </div></div>` };
 };
 V.signup = () => {
-  if (Auth.user) return { redirect: '#/my' };
+  if (Auth.user || !CONFIG.loginOn) return { redirect: '#/my' };
   return { title: '회원가입', nav: 'none', tools: '', html: `<div class="pg"><div class="auth">
     <form class="frm" data-form="signup" novalidate>
       <div class="fl"><b>어떤 회원이세요?<em>*</em></b>${opts('kind', [['founder', '창업자'], ['patent', '특허 보유자'], ['investor', '투자자']], 'founder')}</div>
