@@ -596,6 +596,11 @@ em.late{color:var(--red)!important}
 @media (prefers-reduced-motion:reduce){.sv.on .scn,.sv.on .scn>*{animation:none}.scn{opacity:0}.scn:last-of-type{opacity:1}}
 .mq.shm .tk{animation-duration:46s}
 .mq.shm .sth{width:124px;height:206px}
+.biz2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.biz2 a{display:grid;gap:4px;padding:16px;border-radius:18px;background:var(--cs);min-width:0}
+.biz2 .ic{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--c);display:grid;place-items:center;margin-bottom:6px}
+.biz2 b{font-size:17px;font-weight:900}.biz2 small{font-size:13px;line-height:1.5;color:var(--sub)}
+.biz2 a.dk{background:var(--ink);color:#fff}.biz2 a.dk small{color:rgba(255,255,255,.7)}.biz2 a.dk .ic{background:rgba(255,255,255,.12);color:#fff}
 </style>
 </head>
 <body>
@@ -1230,6 +1235,7 @@ const SLIDES = [
   { h: '좋은 아이템을<br>투자와 연결하세요', p: '아이디어부터 성장까지,<br>아이템PR이 함께합니다.', go: ['아이템 등록하기', '#/reg/item'], art: `<img class="art" src="${IMG.rocket}" alt="">` },
   { h: '잠자는 특허,<br>사고팔고 키우세요', p: '양도·라이선스·공동 사업화를<br>특허 마켓에서 연결해요.', go: ['특허 마켓', '#/patents'], art: `<img class="ic3" src="${IMG.m3}" alt="">` },
   { h: '1분 영상으로<br>내 아이템을 알리세요', p: '숏폼으로 보여 주면<br>투자자가 더 빨리 이해해요.', go: ['숏폼 보기', '#/shorts'], art: `<img class="ic3" src="${IMG.m6}" alt="">` },
+  { h: '심사로 거르고<br>연결로 수익을 내요', p: '6가지 수익원을<br>한눈에 확인하세요.', go: ['수익 구조 보기', '#/biz'], art: `<img class="ic3" src="${IMG.m4}" alt="">` },
   { h: '내 사업, AI로<br>먼저 점검해요', p: '시장성·차별성·수익성을<br>한눈에 확인하세요.', go: ['AI 사업분석', '#/ai'], art: `<img class="ic3" src="${IMG.m5}" alt="">` }
 ];
 /* 배너 자동 넘김: 화면에서 사라지면 스스로 멈춤, 손대면 멈춤 */
@@ -1265,6 +1271,8 @@ V.home = () => {
     <div class="il rows">${pats.map(patentRow).join('')}</div>
     <div class="sec-h"><h2>오늘의 추천 투자자</h2><a class="more" href="${me ? `#/match/${me.id}` : '#/explore/inv'}"${me ? '' : ' data-replace'}>더보기${ico('chev')}</a></div>
     <div class="il rows">${invs.map(invRow).join('')}</div>
+    <div class="sec-h"><h2>요금과 수익 구조</h2></div>
+    <div class="biz2"><a href="#/plans"><span class="ic">${ico('won')}</span><b>요금 안내</b><small>등록 ${won(PLANS.std.price)}부터<br>반려 시 전액 환불</small></a><a href="#/biz" class="dk"><span class="ic">${ico('bars')}</span><b>수익 구조</b><small>6가지 수익원<br>월 매출 계산기</small></a></div>
     <div class="sec-h"><h2>아이템PR 소식</h2><a class="more" href="#/news">전체${ico('chev')}</a></div>
     <div class="il rows">${postsSorted().slice(0, 3).map(postRow).join('')}</div>
     ${foot()}
